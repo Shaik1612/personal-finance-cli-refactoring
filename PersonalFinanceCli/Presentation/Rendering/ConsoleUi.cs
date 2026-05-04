@@ -402,7 +402,7 @@ public sealed class ConsoleUi
             decimal amount;
             if (string.IsNullOrWhiteSpace(raw))
             {
-                amount = _cushionService.DefaultTransferAmount(incomeAmount, category);
+                amount = _cushionService.CalculateDefaultTransferAmount(incomeAmount, category);
             }
             else if (raw.TrimEnd().EndsWith("%", StringComparison.Ordinal))
             {
@@ -413,7 +413,7 @@ public sealed class ConsoleUi
                     continue;
                 }
 
-                amount = CushionService.Floor2(incomeAmount * percent / 100m);
+                amount = CushionService.FloorToTwoDecimals(incomeAmount * percent / 100m);
             }
             else
             {
