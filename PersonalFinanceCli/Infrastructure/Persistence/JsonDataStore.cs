@@ -5,9 +5,10 @@ namespace PersonalFinanceCli.Infrastructure.Persistence;
 
 public sealed class JsonDataStore
 {
-    // path to file (might be directory in edge situations)
+    // Path to the JSON data file
     private readonly string _filePath;
-    // serializer options define serialization options
+
+    // Use camelCase and allow enums as strings
     private readonly JsonSerializerOptions _options;
 
     public JsonDataStore(string filePath)
@@ -30,7 +31,6 @@ public sealed class JsonDataStore
             return empty;
         }
 
-        // read json text from file system as text
         var json = File.ReadAllText(_filePath);
         if (string.IsNullOrWhiteSpace(json))
         {
@@ -64,7 +64,7 @@ public sealed class JsonDataStore
             Directory.CreateDirectory(dir);
         }
 
-        // writing JSON string to file replaces existing content with new old content
+        // Overwrite file with updated data
         var json = JsonSerializer.Serialize(data, _options);
         File.WriteAllText(_filePath, json);
     }
