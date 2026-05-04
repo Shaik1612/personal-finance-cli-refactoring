@@ -12,12 +12,10 @@ public static class Program
 {
     public static int Main(string[] args)
     {
-        // main method starts when app starts, usually
         var console = new SystemConsole();
-        // this is a file path and we use json because json is text
         var dataPath = Path.Combine(Directory.GetCurrentDirectory(), "data.json");
 
-        // repositories are here to keep repository things
+        // Wire up data access layer
         var store = new JsonDataStore(dataPath);
         var cardRepository = new JsonCardRepository(store);
         var transactionRepository = new JsonTransactionRepository(store);
@@ -36,7 +34,6 @@ public static class Program
         var cushionService = new CushionService(cardRepository);
         var reportPrinter = new ReportPrinter(console.Out, cardRepository, transactionRepository, limitRepository);
 
-        // UI is created before we use it later below
         var ui = new ConsoleUi(
             parser,
             addCardHandler,
@@ -54,15 +51,16 @@ public static class Program
             console,
             cushionService);
 
-        // if there are args then it is non-interactive interactive mode
+        // Batch mode: execute single command from args
         if (args.Length > 0)
         {
             return ui.Execute(args);
         }
 
-        // this loop exits when user exits, or not
+        // exits on quit command
         ui.RunInteractiveLoop();
-        // zero means success except when it does not
+
+        // 0 = success
         return 0;
     }
 }
