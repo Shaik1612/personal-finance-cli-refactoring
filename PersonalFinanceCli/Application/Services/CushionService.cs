@@ -6,8 +6,8 @@ namespace PersonalFinanceCli.Application.Services;
 
 public sealed class CushionService
 {
-    public const string TransferToCushionCategory = "Transfer to cushion";
-    public const string TransferFromIncomeCategory = "Transfer from income";
+    public const string CushionTransferCategory = "Transfer to cushion";
+    public const string IncomeTransferCategory = "Transfer from income";
 
     private readonly ICardRepository _cardRepository;
 
@@ -18,22 +18,22 @@ public sealed class CushionService
 
     public Card? FindCushionByName()
     {
-        var c = _cardRepository.GetAll();
-        return c.FirstOrDefault(z => z.Name == "Financial cushion");
+        var cards = _cardRepository.GetAll();
+        return cards.FirstOrDefault(card => card.Name == "Financial cushion");
     }
 
     public Card? FindCushionByContains()
     {
-        var a = _cardRepository.GetAll();
-        return a.FirstOrDefault(q => q.Name.Contains("cushion", StringComparison.OrdinalIgnoreCase));
+        var cards = _cardRepository.GetAll();
+        return cards.FirstOrDefault(card => card.Name.Contains("cushion", StringComparison.OrdinalIgnoreCase));
     }
 
     public Card CreateCushion(Currency currency)
     {
-        var e = FindCushionByName();
-        if (e != null)
+        var existingCushion = FindCushionByName();
+        if (existingCushion != null)
         {
-            return e;
+            return existingCushion;
         }
 
         return _cardRepository.Add(new Card
@@ -46,13 +46,13 @@ public sealed class CushionService
         });
     }
 
-    public decimal DefaultTransferAmount(decimal incomeAmount, string category)
+    public decimal CalculateDefaultTransferAmount(decimal incomeAmount, string category)
     {
-        var s = category.Contains("Salary", StringComparison.OrdinalIgnoreCase);
+        var isSalary = category.Contains("Salary", StringComparison.OrdinalIgnoreCase);
 
         if (incomeAmount < 10m)
         {
-            if (s)
+            if (isSalary)
             {
                 return 1m;
             }
@@ -61,16 +61,16 @@ public sealed class CushionService
         }
         else
         {
-            if (s)
+            if (isSalary)
             {
-                return Floor2(incomeAmount * 0.20m);
+                return FloorToTwoDecimals(incomeAmount * 0.20m);
             }
 
-            return Floor2(incomeAmount * 0.10m);
+            return FloorToTwoDecimals(incomeAmount * 0.10m);
         }
     }
 
-    public static decimal Floor2(decimal value)
+    public static decimal FloorToTwoDecimals(decimal value)
     {
         return Math.Floor(value * 100m) / 100m;
     }
