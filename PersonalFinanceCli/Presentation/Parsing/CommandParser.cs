@@ -139,63 +139,25 @@ public sealed class CommandParser
     }
 
     private static (int? CardId, DateOnly? Date, string? Note) ParseTransactionOptions(IReadOnlyList<string> tokens, int startIndex)
-    {
-        // Initialize optional flags to their default values
-        int? cardId = null;
-        DateOnly? date = null;
-        string? note = null;
-
-        var i = startIndex;
-        while (i < tokens.Count)
         {
-            var option = tokens[i];
-            if (option == "--card")
+            var options = TransactionOptionParser.Parse(tokens, startIndex);
+            if (options.Error != null)
             {
-                i++;
-                if (i >= tokens.Count)
+                throw new InvalidOperationException(options.Error);
+            }
+
+            int? cardId = null;
+            if (options.CardRaw != null)
+            {
+                cardId = ResolveCardFromArgs(options.CardRaw);
+                if (!cardId.HasValue)
                 {
                     throw new InvalidOperationException("Invalid --card value.");
                 }
-
-                var parsedCardId = ResolveCardFromArgs(tokens[i]);
-                if (!parsedCardId.HasValue)
-                {
-                    throw new InvalidOperationException("Invalid --card value.");
-                }
-
-                cardId = parsedCardId;
-            }
-            else if (option == "--date")
-            {
-                i++;
-                if (i >= tokens.Count || !DateOnly.TryParse(tokens[i], out var parsedDate))
-                {
-                    throw new InvalidOperationException("Invalid --date value. Use YYYY-MM-DD.");
-                }
-
-                date = parsedDate;
-            }
-            else if (option == "--note")
-            {
-                i++;
-                if (i >= tokens.Count)
-                {
-                    throw new InvalidOperationException("Invalid --note value.");
-                }
-
-                note = tokens[i];
-            }
-            else
-            {
-                throw new InvalidOperationException($"Unknown option {option}.");
             }
 
-            i++;
+            return (cardId, options.Date, options.Note);
         }
-
-        return (cardId, date, note);
-    }
-
     public static int? ResolveCardFromArgs(string raw)
     {
         // first we try int because int is usually integer
